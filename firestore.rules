@@ -1,0 +1,305 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isStringBounded(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoURL', 'nativeLanguage', 'targetLanguage',
+          'languagesLearning', 'level', 'dailyGoalMinutes', 'streakDays', 'xp',
+          'lessonsCompleted', 'quizzesCompleted', 'weeklyMinutes', 'unlockedBadges',
+          'lastActiveDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoURL', 'nativeLanguage', 'targetLanguage',
+          'languagesLearning', 'level', 'dailyGoalMinutes', 'streakDays', 'xp',
+          'lessonsCompleted', 'quizzesCompleted', 'weeklyMinutes', 'unlockedBadges',
+          'lastActiveDate', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isStringBounded(data.displayName, 1, 100)
+        && isStringBounded(data.email, 0, 150)
+        && isStringBounded(data.photoURL, 0, 500)
+        && isStringBounded(data.nativeLanguage, 1, 40)
+        && isStringBounded(data.targetLanguage, 1, 40)
+        && isValidStringList(data.languagesLearning, 12, 40)
+        && (data.level in ['Beginner', 'Intermediate', 'Advanced'])
+        && data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 240
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000
+        && data.xp is int && data.xp >= 0 && data.xp <= 10000000
+        && data.lessonsCompleted is int && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 100000
+        && data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.weeklyMinutes is int && data.weeklyMinutes >= 0 && data.weeklyMinutes <= 10080
+        && isValidStringList(data.unlockedBadges, 24, 60)
+        && isStringBounded(data.lastActiveDate, 0, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVocabularyItem(data, userId, vocabId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'word', 'translation', 'language', 'sourceLanguage',
+          'category', 'partOfSpeech', 'pronunciation', 'meaning',
+          'exampleSentence', 'exampleTranslation', 'learned', 'favorite',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'word', 'translation', 'language', 'sourceLanguage',
+          'category', 'partOfSpeech', 'pronunciation', 'meaning',
+          'exampleSentence', 'exampleTranslation', 'learned', 'favorite',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == vocabId
+        && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && isStringBounded(data.word, 1, 150)
+        && isStringBounded(data.translation, 1, 250)
+        && isStringBounded(data.language, 1, 40)
+        && isStringBounded(data.sourceLanguage, 1, 40)
+        && isStringBounded(data.category, 1, 50)
+        && isStringBounded(data.partOfSpeech, 0, 40)
+        && isStringBounded(data.pronunciation, 0, 150)
+        && isStringBounded(data.meaning, 1, 500)
+        && isStringBounded(data.exampleSentence, 0, 500)
+        && isStringBounded(data.exampleTranslation, 0, 500)
+        && data.learned is bool
+        && data.favorite is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTranslationRecord(data, userId, translationId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'sourceText', 'translatedText', 'sourceLanguage',
+          'detectedLanguage', 'targetLanguage', 'style', 'contextNote',
+          'alternatives', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'sourceText', 'translatedText', 'sourceLanguage',
+          'detectedLanguage', 'targetLanguage', 'style', 'contextNote',
+          'alternatives', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == translationId
+        && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && isStringBounded(data.sourceText, 1, 5000)
+        && isStringBounded(data.translatedText, 1, 5000)
+        && isStringBounded(data.sourceLanguage, 1, 40)
+        && isStringBounded(data.detectedLanguage, 0, 40)
+        && isStringBounded(data.targetLanguage, 1, 40)
+        && (data.style in ['formal', 'informal', 'neutral'])
+        && isStringBounded(data.contextNote, 0, 1000)
+        && isValidStringList(data.alternatives, 6, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidConversationSession(data, userId, conversationId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'title', 'language', 'difficulty', 'scenario',
+          'messageCount', 'lastMessagePreview', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'title', 'language', 'difficulty', 'scenario',
+          'messageCount', 'lastMessagePreview', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == conversationId
+        && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && isStringBounded(data.title, 1, 150)
+        && isStringBounded(data.language, 1, 40)
+        && (data.difficulty in ['Beginner', 'Intermediate', 'Advanced'])
+        && isStringBounded(data.scenario, 1, 60)
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 5000
+        && isStringBounded(data.lastMessagePreview, 0, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversationMessage(data, userId, conversationId, messageId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'conversationId', 'role', 'text', 'translation',
+          'correction', 'explanation', 'naturalSuggestion', 'vocabularyUsed',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'conversationId', 'role', 'text', 'translation',
+          'correction', 'explanation', 'naturalSuggestion', 'vocabularyUsed',
+          'createdAt'
+        ])
+        && isValidId(data.id) && data.id == messageId
+        && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && isValidId(data.conversationId) && data.conversationId == conversationId
+        && (data.role in ['user', 'assistant'])
+        && isStringBounded(data.text, 1, 4000)
+        && isStringBounded(data.translation, 0, 4000)
+        && isStringBounded(data.correction, 0, 1000)
+        && isStringBounded(data.explanation, 0, 1500)
+        && isStringBounded(data.naturalSuggestion, 0, 1000)
+        && isValidStringList(data.vocabularyUsed, 15, 120)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLearningActivity(data, userId, activityId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'type', 'title', 'language', 'xpEarned', 'detail', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'type', 'title', 'language', 'xpEarned', 'detail', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == activityId
+        && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && (data.type in ['translation', 'conversation', 'tutor', 'vocabulary', 'quiz', 'pronunciation', 'document'])
+        && isStringBounded(data.title, 1, 200)
+        && isStringBounded(data.language, 1, 40)
+        && data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 1000
+        && isStringBounded(data.detail, 0, 300)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'photoURL', 'nativeLanguage', 'targetLanguage',
+          'languagesLearning', 'level', 'dailyGoalMinutes', 'streakDays', 'xp',
+          'lessonsCompleted', 'quizzesCompleted', 'weeklyMinutes', 'unlockedBadges',
+          'lastActiveDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /vocabulary/{vocabId} {
+        allow get: if isValidId(userId) && isValidId(vocabId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(vocabId)
+          && isOwner(userId)
+          && isValidVocabularyItem(incoming(), userId, vocabId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(vocabId)
+          && isOwner(userId)
+          && isValidVocabularyItem(incoming(), userId, vocabId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'word', 'translation', 'language', 'sourceLanguage', 'category',
+            'partOfSpeech', 'pronunciation', 'meaning', 'exampleSentence',
+            'exampleTranslation', 'learned', 'favorite', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(vocabId) && isOwner(userId);
+      }
+
+      match /translations/{translationId} {
+        allow get: if isValidId(userId) && isValidId(translationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(translationId)
+          && isOwner(userId)
+          && isValidTranslationRecord(incoming(), userId, translationId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(translationId) && isOwner(userId);
+      }
+
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversationSession(incoming(), userId, conversationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversationSession(incoming(), userId, conversationId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'messageCount', 'lastMessagePreview', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isOwner(userId);
+          allow list: if isValidId(userId) && isValidId(conversationId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+          allow create: if isValidId(userId)
+            && isValidId(conversationId)
+            && isValidId(messageId)
+            && isOwner(userId)
+            && isValidConversationMessage(incoming(), userId, conversationId, messageId)
+            && incoming().createdAt == request.time
+            && exists(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId));
+          allow update: if false;
+          allow delete: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isOwner(userId);
+        }
+      }
+
+      match /activities/{activityId} {
+        allow get: if isValidId(userId) && isValidId(activityId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(activityId)
+          && isOwner(userId)
+          && isValidLearningActivity(incoming(), userId, activityId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(activityId) && isOwner(userId);
+      }
+    }
+  }
+}

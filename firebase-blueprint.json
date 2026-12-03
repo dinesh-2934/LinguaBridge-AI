@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner account profile, language preferences, and progress metrics.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "nativeLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "languagesLearning": { "type": "array", "description": "Up to 12 target languages." },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "dailyGoalMinutes": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "lessonsCompleted": { "type": "integer" },
+        "quizzesCompleted": { "type": "integer" },
+        "weeklyMinutes": { "type": "integer" },
+        "unlockedBadges": { "type": "array", "description": "Up to 24 badge IDs." },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoURL",
+        "nativeLanguage",
+        "targetLanguage",
+        "languagesLearning",
+        "level",
+        "dailyGoalMinutes",
+        "streakDays",
+        "xp",
+        "lessonsCompleted",
+        "quizzesCompleted",
+        "weeklyMinutes",
+        "unlockedBadges",
+        "lastActiveDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VocabularyItem": {
+      "title": "VocabularyItem",
+      "description": "Saved vocabulary word with translation, meaning, example, and mastery status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "word": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "translation": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sourceLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "partOfSpeech": { "type": "string", "maxLength": 40 },
+        "pronunciation": { "type": "string", "maxLength": 150 },
+        "meaning": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "exampleSentence": { "type": "string", "maxLength": 500 },
+        "exampleTranslation": { "type": "string", "maxLength": 500 },
+        "learned": { "type": "boolean" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "word",
+        "translation",
+        "language",
+        "sourceLanguage",
+        "category",
+        "partOfSpeech",
+        "pronunciation",
+        "meaning",
+        "exampleSentence",
+        "exampleTranslation",
+        "learned",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TranslationRecord": {
+      "title": "TranslationRecord",
+      "description": "History record of an AI translation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceText": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "translatedText": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "sourceLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "detectedLanguage": { "type": "string", "maxLength": 40 },
+        "targetLanguage": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "style": { "type": "string", "enum": ["formal", "informal", "neutral"] },
+        "contextNote": { "type": "string", "maxLength": 1000 },
+        "alternatives": { "type": "array", "description": "Up to 6 alternative translations." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "sourceText",
+        "translatedText",
+        "sourceLanguage",
+        "detectedLanguage",
+        "targetLanguage",
+        "style",
+        "contextNote",
+        "alternatives",
+        "createdAt"
+      ]
+    },
+    "ConversationSession": {
+      "title": "ConversationSession",
+      "description": "AI conversation practice session metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "scenario": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "messageCount": { "type": "integer" },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "language",
+        "difficulty",
+        "scenario",
+        "messageCount",
+        "lastMessagePreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConversationMessage": {
+      "title": "ConversationMessage",
+      "description": "Single message within an AI conversation practice session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "translation": { "type": "string", "maxLength": 4000 },
+        "correction": { "type": "string", "maxLength": 1000 },
+        "explanation": { "type": "string", "maxLength": 1500 },
+        "naturalSuggestion": { "type": "string", "maxLength": 1000 },
+        "vocabularyUsed": { "type": "array", "description": "Up to 15 vocabulary strings." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "conversationId",
+        "role",
+        "text",
+        "translation",
+        "correction",
+        "explanation",
+        "naturalSuggestion",
+        "vocabularyUsed",
+        "createdAt"
+      ]
+    },
+    "LearningActivity": {
+      "title": "LearningActivity",
+      "description": "Recorded learning activity entry for timeline and streak tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["translation", "conversation", "tutor", "vocabulary", "quiz", "pronunciation", "document"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "language": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "xpEarned": { "type": "integer" },
+        "detail": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "type",
+        "title",
+        "language",
+        "xpEarned",
+        "detail",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and learning progress document."
+    },
+    "/users/{userId}/vocabulary/{vocabId}": {
+      "schema": { "$ref": "#/entities/VocabularyItem" },
+      "description": "User's saved vocabulary items."
+    },
+    "/users/{userId}/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationRecord" },
+      "description": "User's AI translation history."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationSession" },
+      "description": "User's AI conversation practice sessions."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConversationMessage" },
+      "description": "Messages inside an AI conversation practice session."
+    },
+    "/users/{userId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/LearningActivity" },
+      "description": "User's learning activity log."
+    }
+  }
+}

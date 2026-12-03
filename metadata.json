@@ -1,0 +1,10 @@
+{
+  "name": "LinguaBridge AI",
+  "description": "AI-powered language learning, translation, conversation practice, tutoring, vocabulary, and pronunciation platform.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
